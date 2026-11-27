@@ -1,10 +1,168 @@
-{% extends "base.html" %}
+
+{% extends 'base.html' %}
+
+{% block title %}Главная — Школьная библиотека{% endblock %}
 
 {% block content %}
-    {% include "hero.html" %}
-    {% include "search.html" %}
-    {% include "catalog.html" %}
-    {% if user.is_authenticated %}{% include "my_books.html" %}{% endif %}
-    {% if is_moderator %}{% include "moderation.html" %}{% endif %}
-    <footer class="footer">Школьная библиотека · Книги возвращаются домой — и снова отправляются в путь.</footer>
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-label">ТВОЯ ШКОЛЬНАЯ БИБЛИОТЕКА</span>
+
+        <h1>
+            Открой для себя<br>
+            <span>мир знаний</span>
+        </h1>
+
+        <p>
+            Найди интересную книгу, изучай новое
+            и развивай свои способности.
+        </p>
+
+        <a href="#catalog" class="button hero-button">
+            Смотреть книги
+        </a>
+    </div>
+
+    <div class="hero-icon">📚</div>
+</section>
+
+
+<section id="catalog" class="catalog-section">
+
+    <div class="section-heading">
+        <div>
+            <span class="small-title">НАША КОЛЛЕКЦИЯ</span>
+            <h2>Каталог книг</h2>
+        </div>
+
+        <p>Выбери книгу для изучения</p>
+    </div>
+
+    <form method="GET" class="search-form">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Поиск по названию или автору..."
+            value="{{ search }}"
+        >
+
+        <select name="category">
+            <option value="">Все категории</option>
+
+            {% for category in categories %}
+                <option
+                    value="{{ category.id }}"
+                    {% if selected_category == category.id|stringformat:"s" %}
+                        selected
+                    {% endif %}
+                >
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="button">Найти</button>
+
+    </form>
+
+
+    <div class="books">
+
+        {% for book in books %}
+
+            <div class="book-card">
+
+                <div class="book-cover">
+                    {% if book.cover %}
+                        <img src="{{ book.cover.url }}" alt="{{ book.title }}">
+                    {% else %}
+                        <span>📖</span>
+                    {% endif %}
+                </div>
+
+                <div class="book-info">
+
+                    <span class="book-category">
+                        {{ book.category }}
+                    </span>
+
+                    <h3>{{ book.title }}</h3>
+
+                    <p class="author">
+                        Автор: {{ book.author }}
+                    </p>
+
+                    <p class="description">
+                        {{ book.description|truncatewords:15 }}
+                    </p>
+
+                    <div class="book-bottom">
+                        <span class="price">
+                            {{ book.price }}
+                        </span>
+
+                        <a
+                            href="{% url 'book_detail' book.id %}"
+                            class="details-button"
+                        >
+                            Подробнее →
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <span>📚</span>
+                <h3>Книги не найдены</h3>
+                <p>Попробуй изменить поисковый запрос.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{% if user.is_authenticated %}
+
+<section id="my-books" class="my-books">
+
+    <span class="small-title">ТВОЯ БИБЛИОТЕКА</span>
+    <h2>Мои книги</h2>
+
+    {% for borrow in my_borrows %}
+
+        <div class="borrow-card">
+
+            <h3>{{ borrow.book_copy.book.title }}</h3>
+
+            <p>
+                Статус: {{ borrow.get_status_display }}
+            </p>
+
+            {% if borrow.due_date %}
+                <p>Вернуть до: {{ borrow.due_date }}</p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p class="empty-text">
+            У тебя пока нет заказанных книг.
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endif %}
+
 {% endblock %}

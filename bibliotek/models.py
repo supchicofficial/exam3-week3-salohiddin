@@ -51,3 +51,16 @@ class EmailConfirm(models.Model):
     code = models.CharField(max_length=6)
     def __str__(self):
         return self.user.username
+
+
+
+
+
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    def __str__(self):
+        return self.user.username
+
+

@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Панель модератора{% endblock %}
+
+{% block content %}
+
+<div class="moderator-page">
+
+    <h1>Панель модератора</h1>
+    <p>Управление заявками на книги</p>
+
+    <div class="borrow-list">
+
+        {% for borrow in borrows %}
+
+            <div class="book-card">
+
+                <h3>{{ borrow.book_copy.book.title }}</h3>
+
+                <p>
+                    Пользователь: {{ borrow.user.username }}
+                </p>
+
+                <p>
+                    Автор: {{ borrow.book_copy.book.author }}
+                </p>
+
+                <p>
+                    Статус: {{ borrow.get_status_display }}
+                </p>
+
+                {% if borrow.due_date %}
+                    <p>Вернуть до: {{ borrow.due_date }}</p>
+                {% endif %}
+
+                <div class="moderator-buttons">
+
+                    {% if borrow.status == 'pending' %}
+
+                        <form method="post" action="{% url 'approve_borrow' borrow.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="button">
+                                Одобрить
+                            </button>
+                        </form>
+
+                        <form method="post" action="{% url 'reject_borrow' borrow.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="button light">
+                                Отклонить
+                            </button>
+                        </form>
+
+                    {% elif borrow.status == 'return_requested' %}
+
+                        <form method="post" action="{% url 'return_borrow' borrow.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="button">
+                                Подтвердить возврат
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>Пока заявок нет.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

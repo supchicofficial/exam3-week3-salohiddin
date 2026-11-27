@@ -1,0 +1,84 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+    <section class="profile-card">
+        <div class="profile-heading">
+            <div class="profile-avatar">
+                {{ user.username|first|upper }}
+            </div>
+
+            <div>
+                <span class="profile-label">Личный кабинет</span>
+                <h1>{{ user.username }}</h1>
+                <p>{{ user.email|default:"Адрес электронной почты не указан" }}</p>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div><strong>{{ pending_borrows }}</strong><span>Ожидают</span></div>
+            <div><strong>{{ approved_borrows }}</strong><span>На руках</span></div>
+            <div><strong>{{ returned_borrows }}</strong><span>Возвращено</span></div>
+        </div>
+    </section>
+
+    <section class="profile-books">
+        <div class="profile-section-heading">
+            <div>
+                <span class="small-title">МОЯ КОЛЛЕКЦИЯ</span>
+                <h2>Книги и заявки</h2>
+            </div>
+            <span class="profile-count">{{ my_borrows.count }} всего</span>
+        </div>
+
+        {% for borrow in my_borrows %}
+            <div class="profile-book">
+                <div class="profile-book-cover">
+                    {% if borrow.book_copy.book.cover %}
+                        <img src="{{ borrow.book_copy.book.cover.url }}" alt="{{ borrow.book_copy.book.title }}">
+                    {% else %}
+                        <span>📖</span>
+                    {% endif %}
+                </div>
+
+                <div class="profile-book-info">
+                    <span class="book-category">{{ borrow.book_copy.book.category.name }}</span>
+                    <h3>{{ borrow.book_copy.book.title }}</h3>
+                    <p>Автор: {{ borrow.book_copy.book.author }}</p>
+
+                    <span class="borrow-status status-{{ borrow.status }}">
+                        {{ borrow.get_status_display }}
+                    </span>
+
+                    {% if borrow.due_date %}
+                        <p class="due-date">Вернуть до: {{ borrow.due_date|date:"d.m.Y" }}</p>
+                    {% endif %}
+
+                    <div class="profile-book-actions">
+                        <a href="{% url 'book_detail' borrow.book_copy.book.id %}" class="details-button">Подробнее</a>
+
+                        {% if borrow.status == 'approved' %}
+                            <form method="post" action="{% url 'request_return' borrow.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="button">Вернуть книгу</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="profile-empty">
+                <span>📚</span>
+                <h3>Заявок пока нет</h3>
+                <p>Выберите книгу в каталоге и отправьте заявку на чтение.</p>
+                <a href="{% url 'home' %}#catalog" class="button">Перейти в каталог</a>
+            </div>
+        {% endfor %}
+    </section>
+
+</div>
+{% endblock %}
