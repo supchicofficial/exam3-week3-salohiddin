@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+    {% include "hero.html" %}
+    {% include "search.html" %}
+    {% include "catalog.html" %}
+    {% if user.is_authenticated %}{% include "my_books.html" %}{% endif %}
+    {% if is_moderator %}{% include "moderation.html" %}{% endif %}
+    <footer class="footer">Школьная библиотека · Книги возвращаются домой — и снова отправляются в путь.</footer>
+{% endblock %}

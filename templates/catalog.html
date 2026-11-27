@@ -1,0 +1,30 @@
+<section id="catalog">
+    <div class="section-head">
+        <div><div class="eyebrow">Открывай новое</div><h2>Каталог книг</h2></div>
+        <span class="muted">{{ books|length }} книг</span>
+    </div>
+    {% if books %}
+        <div class="grid">{% for book in books %}
+            <article class="book">
+                <div class="cover">{% if book.cover %}<img src="{{ book.cover.url }}" alt="Обложка: {{ book.title }}">{% else %}📖{% endif %}</div>
+                <div class="category">{{ book.category.name }}</div>
+                <h3>{{ book.title }}</h3>
+                <p>{{ book.author }}</p>
+                <p class="description">{{ book.description|truncatechars:95 }}</p>
+                <a class="button light" href="{% url 'book_detail' book.id %}">Подробнее</a>
+                <div class="book-action">
+                    {% if book.available_count %}
+                        <span class="muted">Есть: {{ book.available_count }}</span>
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'request_borrow' book.available_copies.0.id %}">{% csrf_token %}<button type="submit">Арендовать</button></form>
+                        {% else %}
+                            <a class="button" href="{% url 'login' %}">Войти, чтобы взять</a>
+                        {% endif %}
+                    {% else %}<span class="muted">Пока нет в наличии</span>{% endif %}
+                </div>
+            </article>
+        {% endfor %}</div>
+    {% else %}
+        <div class="empty">Книги пока не добавлены. Администратор может добавить их через панель управления.</div>
+    {% endif %}
+</section>

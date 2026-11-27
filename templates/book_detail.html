@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — Школьная библиотека{% endblock %}
+{% block content %}
+    <a class="button light" href="{% url 'home' %}#catalog">← Назад в каталог</a>
+    <article class="book-detail">
+        <div class="cover">
+            {% if book.cover %}<img src="{{ book.cover.url }}" alt="Обложка: {{ book.title }}">{% else %}📖{% endif %}
+        </div>
+        <div class="book-info">
+            <div class="category">{{ book.category.name }}</div>
+            <h1>{{ book.title }}</h1>
+            <p><strong>Автор:</strong> {{ book.author }}</p>
+            <p><strong>Аренда:</strong> Бесплатно</p>
+            <p><strong>Наличие:</strong> {{ available_copies|length }} экземпляров</p>
+            <h2>О книге</h2>
+            <p class="description">{{ book.description }}</p>
+            {% if available_copies %}
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'request_borrow' available_copies.0.id %}">
+                        {% csrf_token %}<button type="submit">Взять бесплатно</button>
+                    </form>
+                {% else %}
+                    <a class="button" href="{% url 'login' %}">Войти, чтобы взять</a>
+                {% endif %}
+            {% else %}<p class="muted">Сейчас книга недоступна.</p>{% endif %}
+        </div>
+    </article>
+{% endblock %}

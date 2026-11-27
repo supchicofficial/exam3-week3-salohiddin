@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Школьная библиотека{% endblock %}
+{% block main_class %}auth-card{% endblock %}
+{% block content %}
+    <h1>Создать аккаунт</h1>
+    <p>Зарегистрируйся, чтобы брать книги школьной библиотеки.</p>
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <label for="username">Логин</label>
+        <input id="username" name="username" value="{{ form_data.username|default:'' }}" maxlength="150" autocomplete="username" required>
+        <label for="email">Электронная почта</label>
+        <input id="email" type="email" name="email" value="{{ form_data.email|default:'' }}" autocomplete="email" required>
+        <label for="password">Пароль</label>
+        <input id="password" type="password" name="password" autocomplete="new-password" required>
+        <button type="submit">Зарегистрироваться</button>
+        <a class="button light" href="{% url 'login' %}">Уже есть аккаунт</a>
+    </form>
+{% endblock %}

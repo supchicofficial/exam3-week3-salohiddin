@@ -1,0 +1,23 @@
+<section class="panel" id="moderation">
+    <div class="section-head"><div><div class="eyebrow">Панель сотрудника</div><h2>Заявки и возвраты</h2></div></div>
+    {% if moderator_requests %}
+        <div class="table-wrap"><table>
+            <thead><tr><th>Читатель</th><th>Книга</th><th>Статус</th><th>Вернуть до</th><th>Действие</th></tr></thead>
+            <tbody>{% for borrow in moderator_requests %}
+                <tr>
+                    <td>{{ borrow.user.username }}</td><td>{{ borrow.book_copy.book.title }}</td>
+                    <td><span class="status{% if borrow.status == 'approved' and borrow.due_date < today %} overdue{% endif %}">{% if borrow.status == 'approved' and borrow.due_date < today %}Просрочено{% else %}{{ borrow.get_status_display }}{% endif %}</span></td>
+                    <td>{% if borrow.due_date %}{{ borrow.due_date|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+                    <td>
+                        {% if borrow.status == 'pending' %}
+                            <form method="post" action="{% url 'borrow_action' borrow.id 'approve' %}">{% csrf_token %}<button type="submit">Одобрить</button></form>
+                            <form method="post" action="{% url 'borrow_action' borrow.id 'reject' %}">{% csrf_token %}<button class="button light" type="submit">Отклонить</button></form>
+                        {% elif borrow.status == 'return_requested' %}
+                            <form method="post" action="{% url 'borrow_action' borrow.id 'return' %}">{% csrf_token %}<button type="submit">Подтвердить возврат</button></form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}</tbody>
+        </table></div>
+    {% else %}<div class="empty">Сейчас нет заявок, ожидающих обработки.</div>{% endif %}
+</section>

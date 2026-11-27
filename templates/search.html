@@ -1,0 +1,10 @@
+<form class="searchbox" method="get" action="{% url 'home' %}">
+    <input type="search" name="q" value="{{ search }}" placeholder="Поиск по названию, автору...">
+    <select name="category" aria-label="Категория книги">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}"{% if selected_category == category.id|stringformat:"s" %} selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Найти книги</button>
+</form>

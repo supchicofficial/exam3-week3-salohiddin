@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение почты — Школьная библиотека{% endblock %}
+{% block main_class %}auth-card{% endblock %}
+{% block content %}
+    <h1>Подтверждение почты</h1>
+    <p>Введи логин и код, отправленный на твою почту.</p>
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <label for="username">Логин</label>
+        <input id="username" name="username" value="{{ username|default:'' }}" required>
+        <label for="code">Код из письма</label>
+        <input id="code" name="code" inputmode="numeric" maxlength="6" required>
+        <button type="submit">Подтвердить</button>
+    </form>
+{% endblock %}
