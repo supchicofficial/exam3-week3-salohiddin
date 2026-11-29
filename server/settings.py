@@ -146,3 +146,13 @@ EMAIL_USE_SSL = False
 
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+import os
+
+ALLOWED_HOSTS = ["*"]
+
+STATIC_URL = "static/"
+
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+
+MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
